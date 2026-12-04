@@ -44,17 +44,19 @@ jobs:
         working-directory: site
         run: npm test
 
+      # 网址取自仓库的 Pages 设置：绑定或解绑自定义域名后，下一次构建自动跟着变
+      - id: pages
+        uses: actions/configure-pages@v6
+
       - name: Build
         working-directory: site
         env:
           CONTENT_DIR: ..
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # 绑定自定义域名后取消注释：
-          # SITE_URL: https://blog.example.com
-          # BASE_PATH: /
+          # 自定义域名在证书签发前 base_url 是 http://，评论区主题要求 https，所以固定用 https
+          SITE_URL: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: node scripts/build.mjs --no-sync
-
-      - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
         with:

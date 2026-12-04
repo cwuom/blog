@@ -56,14 +56,14 @@ draft: true          # 不在站点上显示
 
 ## 部署到 GitHub Pages
 
-站点代码在 `cwuom/blog` 仓库的 `site/` 目录，文章在仓库根目录。向 `main` 推送任何改动（包括在写作页发布文章）都会触发 `.github/workflows/pages.yml`：安装依赖、跑测试、构建并发布到 <https://cwuom.github.io/blog/>。另外每 6 小时自动重建一次，刷新点赞与评论数。
+站点代码在 `cwuom/blog` 仓库的 `site/` 目录，文章在仓库根目录。向 `main` 推送任何改动（包括在写作页发布文章）都会触发 `.github/workflows/pages.yml`：安装依赖、跑测试、构建并发布到 GitHub Pages。另外每 6 小时自动重建一次，刷新点赞与评论数。
 
 相关设置：
 
 - 仓库 Settings → Pages → Source 为 **GitHub Actions**。
 - 评论区用 Discussions 的 Announcements 分类，并已安装 [giscus App](https://github.com/apps/giscus)（只授权本仓库）。分类改名后运行 `npm run giscus` 重新写入 ID。
 - 仓库根目录的 `giscus.json` 限制只有本站和本地预览能嵌入评论区。
-- 绑定自定义域名时，把 `site.config.mjs` 的 `url` 改成新域名、`basePath` 改成 `/`，并更新 `giscus.json` 的 `origins`。
+- 站点网址由工作流从 Pages 设置读取（`site.config.mjs` 里的 `url` / `basePath` 只在本地构建时使用），绑定或更换自定义域名后不用改代码，只需把新域名加进 `giscus.json` 的 `origins`。
 
 ## 安全设计
 
