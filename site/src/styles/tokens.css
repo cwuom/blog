@@ -1,0 +1,67 @@
+:root {
+  /* 冷调纸面 + 墨色 + 钴蓝：钴蓝只用于链接、焦点与进度，承担“可操作”的含义 */
+  --paper: #f2f3ef;
+  --paper-2: #e8eae4;
+  --paper-3: #dfe1da;
+  --ink: #17191c;
+  --ink-2: #474d55;
+  --ink-3: #5f656d;
+  --rule: #d6d9d2;
+  --accent: #2742d6;
+  --accent-strong: #1f37b8;
+  --accent-wash: #e1e6fb;
+  --danger: #b3261e;
+  --ok: #1c7c4a;
+  --scrim: rgba(23, 25, 28, 0.38);
+  --shadow: 0 18px 50px -12px rgba(23, 25, 28, 0.28);
+
+  --font-display: "Smiley Sans Oblique", "Smiley Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-body: "Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+  --font-mono: "Plex Mono", "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+
+  --gutter: clamp(1rem, 4.2vw, 2.5rem);
+  --page: 74rem;
+  --measure: 42rem;
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16181d;
+    --paper-2: #1f2228;
+    --paper-3: #272a31;
+    --ink: #e8e9e4;
+    --ink-2: #b4b8bf;
+    --ink-3: #9298a0;
+    --rule: #2c3038;
+    --accent: #93a3ff;
+    --accent-strong: #b3bfff;
+    --accent-wash: #232a45;
+    --danger: #ff8a80;
+    --ok: #6fd39b;
+    --scrim: rgba(5, 6, 8, 0.6);
+    --shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #16181d;
+  --paper-2: #1f2228;
+  --paper-3: #272a31;
+  --ink: #e8e9e4;
+  --ink-2: #b4b8bf;
+  --ink-3: #9298a0;
+  --rule: #2c3038;
+  --accent: #93a3ff;
+  --accent-strong: #b3bfff;
+  --accent-wash: #232a45;
+  --danger: #ff8a80;
+  --ok: #6fd39b;
+  --scrim: rgba(5, 6, 8, 0.6);
+  --shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}

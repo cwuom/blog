@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.dist-staging/
+.cache/
+.content/
+.DS_Store

@@ -1,0 +1,71 @@
+# 博客仓库的 .github/workflows/pages.yml：站点代码在 site/，文章（.md）在仓库根目录。
+name: Deploy blog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # 定时重建，刷新文章列表上的点赞与评论数
+  schedule:
+    - cron: '17 */6 * * *'
+
+# 最小权限：只读代码与讨论，写 Pages
+permissions:
+  contents: read
+  discussions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 需要完整历史：文章的发布时间取自文件的第一次提交
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install
+        working-directory: site
+        run: npm ci
+
+      - name: Test
+        working-directory: site
+        run: npm test
+
+      - name: Build
+        working-directory: site
+        env:
+          CONTENT_DIR: ..
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 绑定自定义域名后取消注释：
+          # SITE_URL: https://blog.example.com
+          # BASE_PATH: /
+        run: node scripts/build.mjs --no-sync
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
