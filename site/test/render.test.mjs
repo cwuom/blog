@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createRenderer, sanitize } from '../src/lib/render.mjs';
 import { classifyGiscusError, explainGiscusError } from '../src/client/giscus-protocol.js';
@@ -38,6 +39,51 @@ test('代码块经 Shiki 高亮后原样保留，代码中的 HTML 被转义', (
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /&#x3C;script>|&lt;script&gt;/);
   assert.doesNotMatch(html, /data-hl=/);
+});
+
+/** WCAG 相对亮度对比度；带透明度的颜色先按底色混合 */
+function contrast(hex, bg) {
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const alpha = hex.length > 7 ? parseInt(hex.slice(7, 9), 16) / 255 : 1;
+  const fg = rgb(hex).map((c, i) => c * alpha + rgb(bg)[i] * (1 - alpha));
+  const lum = (v) => {
+    const [r, g, b] = v.map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [hi, lo] = [lum(fg), lum(rgb(bg))].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test('代码高亮在站点代码块底色上可读：浅色与深色主题每种颜色对比度都不低于 4.5:1', async () => {
+  const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
+  const bg = {
+    light: tokens.match(/^:root\s*\{[^}]*?--paper-2:\s*(#[0-9a-f]{6})/im)[1],
+    dark: tokens.match(/:root\[data-theme="dark"\]\s*\{[^}]*?--paper-2:\s*(#[0-9a-f]{6})/i)[1],
+  };
+  const samples = {
+    python: '# 注释\n@dataclass\nclass Target:\n    """doc"""\n    def run(self, addr=0xC6060, name="x", ok=True):\n        return f"{name}:{addr:#x}" if ok else None',
+    javascript: '// 注释\nimport { a } from "./a.js";\nexport async function f(x = 1) {\n  const re = /^\\d+$/g;\n  return `${x}` + await a?.b(null, true);\n}',
+    cpp: '#include <cstdint>\n// 注释\ntemplate <typename T>\nstatic inline uint32_t rotl(T v, int n) { return (v << n) | (v >> (32 - n)); }',
+    bash: '# 注释\nexport PATH="$HOME/bin:$PATH"\nfor f in *.md; do echo "${f%.md}" | grep -q x && exit 1; done',
+    powershell: '# 注释\n$cert = Get-ChildItem -Path Cert:\\LocalMachine\\My | Where-Object { $_.Thumbprint -eq "AB" }\nif ($null -ne $cert) { Write-Host $cert.Subject -ForegroundColor Green }',
+    asm: '; 注释\nsub_53907C:\n    LDR  X8, [X0, #0x28]\n    MOV  W9, #0x1F\n    BL   sub_53D8D0\n    RET',
+    json: '{ "key": "C6060", "size": 46488, "ok": true, "next": null }',
+    diff: '@@ -1,2 +1,2 @@\n-old line\n+new line\n context',
+  };
+  const r = await createRenderer({ langs: Object.keys(samples) });
+  const src = Object.entries(samples).map(([lang, code]) => `\`\`\`${lang}\n${code}\n\`\`\``).join('\n\n');
+  const env = {};
+  const html = r.renderTokens(r.md.parse(src, env), env);
+  const low = [];
+  for (const mode of ['light', 'dark']) {
+    const colors = new Set([...html.matchAll(new RegExp(`--shiki-${mode}:(#[0-9a-f]{6,8})`, 'gi'))].map((m) => m[1].toLowerCase()));
+    assert.ok(colors.size >= 6, `${mode} 主题只用了 ${colors.size} 种颜色，高亮几乎看不出来`);
+    for (const c of colors) {
+      const ratio = contrast(c, bg[mode]);
+      if (ratio < 4.5) low.push(`${mode} ${c} 在 ${bg[mode]} 上只有 ${ratio.toFixed(2)}:1`);
+    }
+  }
+  assert.deepEqual(low, []);
 });
 
 test('正文手写的代码块占位符不会被替换', () => {

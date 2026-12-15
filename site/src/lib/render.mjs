@@ -3,7 +3,14 @@ import sanitizeHtml from 'sanitize-html';
 import { createHighlighter, bundledLanguages, bundledLanguagesAlias } from 'shiki';
 import { createMarkdown, escapeHtml, langLabel } from '../shared/markdown.js';
 
-export const CODE_THEMES = { light: 'vitesse-light', dark: 'vitesse-dark' };
+// 原先的 vitesse 配色太淡：浅色下六成多字符对比度不足 4.5:1，读起来像没高亮。
+// 换成辨识度高的 GitHub 配色；test/render.test.mjs 会按站点代码块底色校验对比度。
+export const CODE_THEMES = { light: 'github-light-default', dark: 'github-dark-default' };
+
+// GitHub 浅色主题按纯白底设计，放到 --paper-2 上注释、关键字、函数名略低于 4.5:1，换成同色相深一档
+const CODE_COLOR_REPLACEMENTS = {
+  'github-light-default': { '#6e7781': '#59636e', '#cf222e': '#bc1f2b', '#8250df': '#7340d0' },
+};
 
 const LANG_ALIASES = { ps: 'powershell', pwsh: 'powershell', text: null, txt: null, plaintext: null, plain: null };
 
@@ -97,6 +104,7 @@ export async function createRenderer({ langs = [], resolveUrl } = {}) {
     const inner = highlighter.codeToHtml(source, {
       lang: id && loaded.has(id) ? id : 'text',
       themes: CODE_THEMES,
+      colorReplacements: CODE_COLOR_REPLACEMENTS,
       defaultColor: false,
     });
     const label = langLabel(lang);

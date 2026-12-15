@@ -26,6 +26,7 @@ const LANG_NAMES = {
   json: 'JSON', yaml: 'YAML', yml: 'YAML', kotlin: 'Kotlin', kt: 'Kotlin', java: 'Java', python: 'Python', py: 'Python',
   rust: 'Rust', go: 'Go', c: 'C', cpp: 'C++', 'c++': 'C++', csharp: 'C#', cs: 'C#', html: 'HTML', css: 'CSS', sql: 'SQL',
   diff: 'Diff', toml: 'TOML', xml: 'XML', swift: 'Swift', dart: 'Dart', md: 'Markdown', markdown: 'Markdown', ini: 'INI',
+  asm: 'Assembly', nasm: 'Assembly', smali: 'Smali', lua: 'Lua', php: 'PHP', ruby: 'Ruby', rb: 'Ruby',
 };
 
 export function langLabel(lang) {
